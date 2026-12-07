@@ -6,6 +6,8 @@ It did the job, but looking back it had weak spots. An SSH port was open to the 
 
 So this is how I'd solve the same problem today. No bastion, no SSH keys, no open ports and no VPN - I've also added encrypted backup storage and audit logging. Everything is built with Terraform.
 
+![Architecture diagram](docs/architecture.png)
+
 ## How it works
 
 1. The engineer signs in with `aws login`, which gives them short-lived credentials controlled by IAM. No access keys are stored on the laptop.
