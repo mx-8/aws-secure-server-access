@@ -1,0 +1,9 @@
+.terraform/
+
+# state files listing stuff terraform builds
+*.tfstate
+*.tfstate.*
+
+# saved plans + crash logs
+*.tfplan
+crash.log
