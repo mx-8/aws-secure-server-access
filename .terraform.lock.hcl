@@ -1,5 +1,4 @@
-# This file is maintained automatically by "terraform init".
-# Manual edits may be lost in future updates.
+# auto maintained by terraform init
 
 provider "registry.terraform.io/hashicorp/aws" {
   version     = "6.75.0"
