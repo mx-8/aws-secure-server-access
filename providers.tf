@@ -11,7 +11,7 @@ terraform {
 
 provider "aws" {
   region  = var.region
-  profile = "lab" # aws profile
+  profile = var.aws_profile
 
   # auto tags
   default_tags {

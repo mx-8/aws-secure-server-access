@@ -1,11 +1,15 @@
-# aws account number
+# aws account number, keeps bucket names unique
 data "aws_caller_identity" "current" {}
+
+locals {
+  account_id = data.aws_caller_identity.current.account_id
+}
 
 # backup bucket
 resource "aws_s3_bucket" "backups" {
-  bucket = "${var.project_name}-backups-${data.aws_caller_identity.current.account_id}"
+  bucket = "${var.project_name}-backups-${local.account_id}"
 
-  # terraform can destroy delete the bucket with files in it
+  # lab only: lets terraform destroy delete the bucket with files in it
   force_destroy = true
 }
 
@@ -37,6 +41,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "backups" {
 }
 
 # move backups to cheaper glacier storage after 30d and del old vers after 90d
+# s3 skips files under 128 KB by default when moving to glacier
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
   bucket = aws_s3_bucket.backups.id
 
@@ -53,10 +58,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
     noncurrent_version_expiration {
       noncurrent_days = 90
     }
+
+    # clean up failed uploads, they cost money but are hidden
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 }
 
-# refuse any unencrypted connections on https
+# refuse any connection that is not https
 resource "aws_s3_bucket_policy" "backups" {
   bucket = aws_s3_bucket.backups.id
 
@@ -78,8 +88,4 @@ resource "aws_s3_bucket_policy" "backups" {
   })
 
   depends_on = [aws_s3_bucket_public_access_block.backups]
-}
-
-output "backup_bucket" {
-  value = aws_s3_bucket.backups.bucket
 }

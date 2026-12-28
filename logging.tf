@@ -1,13 +1,22 @@
 locals {
-  account_id = data.aws_caller_identity.current.account_id
   trail_name = "${var.project_name}-trail"
   trail_arn  = "arn:aws:cloudtrail:${var.region}:${local.account_id}:trail/${local.trail_name}"
 }
 
 # audit log bucket
 resource "aws_s3_bucket" "trail" {
-  bucket        = "${var.project_name}-cloudtrail-${local.account_id}"
+  bucket = "${var.project_name}-cloudtrail-${local.account_id}"
+
+  # lab only: in production this would be off, with object lock turned on
   force_destroy = true
+}
+
+# keep the original if a log file is overwritten or deleted
+resource "aws_s3_bucket_versioning" "trail" {
+  bucket = aws_s3_bucket.trail.id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "trail" {
@@ -27,7 +36,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "trail" {
   }
 }
 
-# set up so only cloudtrail and this one can write here, only over https
+# lets cloudtrail deliver logs for this trail only, and refuses anything not https
 resource "aws_s3_bucket_policy" "trail" {
   bucket = aws_s3_bucket.trail.id
 
@@ -69,7 +78,7 @@ resource "aws_s3_bucket_policy" "trail" {
   depends_on = [aws_s3_bucket_public_access_block.trail]
 }
 
-# records activity in every region and signs log files
+# records management events in every region and signs log digests
 resource "aws_cloudtrail" "main" {
   name                          = local.trail_name
   s3_bucket_name                = aws_s3_bucket.trail.id
@@ -78,8 +87,4 @@ resource "aws_cloudtrail" "main" {
   enable_log_file_validation    = true
 
   depends_on = [aws_s3_bucket_policy.trail]
-}
-
-output "trail_bucket" {
-  value = aws_s3_bucket.trail.bucket
 }

@@ -17,7 +17,7 @@ resource "aws_iam_role" "ssm" {
   })
 }
 
-# aws-managed policy with the min permissions for session manager
+# aws-managed baseline policy for session manager (a custom policy could be tighter)
 resource "aws_iam_role_policy_attachment" "ssm_core" {
   role       = aws_iam_role.ssm.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
