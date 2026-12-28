@@ -9,7 +9,7 @@ locals {
 resource "aws_s3_bucket" "backups" {
   bucket = "${var.project_name}-backups-${local.account_id}"
 
-  # lab only: lets terraform destroy delete the bucket with files in it
+  # lets terraform destroy delete the bucket with files in it
   force_destroy = true
 }
 
@@ -41,7 +41,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "backups" {
 }
 
 # move backups to cheaper glacier storage after 30d and del old vers after 90d
-# s3 skips files under 128 KB by default when moving to glacier
+# also s3 skips files under 128kb by default when moving to glacier
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
   bucket = aws_s3_bucket.backups.id
 
@@ -59,7 +59,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
       noncurrent_days = 90
     }
 
-    # clean up failed uploads, they cost money but are hidden
+    # clean up failed uploads
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
     }
