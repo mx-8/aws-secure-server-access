@@ -7,7 +7,7 @@ locals {
 resource "aws_s3_bucket" "trail" {
   bucket = "${var.project_name}-cloudtrail-${local.account_id}"
 
-  # lab only: in production this would be off, with object lock turned on
+  # for lab only, in production this would be off with object lock turned on
   force_destroy = true
 }
 
